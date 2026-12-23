@@ -166,7 +166,10 @@ fn extract_doc_comment(attrs: &[Attribute]) -> Option<String> {
             && let Lit::Str(lit_str) = &expr_lit.lit
         {
             let line = lit_str.value();
-            let line = line.trim_prefix(' ');
+            // `trim_prefix` is gated behind the unstable `trim_prefix_suffix` feature in the
+            // Win7 toolchain (1.99.0); `strip_prefix` is stable and behaves identically for a
+            // single leading space.
+            let line = line.strip_prefix(' ').unwrap_or(&line);
             doc_lines.push(line.to_string());
         }
     }

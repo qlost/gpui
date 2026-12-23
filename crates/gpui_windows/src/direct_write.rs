@@ -24,12 +24,12 @@ use windows_numerics::Vector2;
 use gpui::*;
 
 pub(crate) struct FontRenderingParams {
-    gamma_ratios: [f32; 4],
-    grayscale_enhanced_contrast: f32,
+    pub(crate) gamma_ratios: [f32; 4],
+    pub(crate) grayscale_enhanced_contrast: f32,
     #[cfg(feature = "d3d11")]
-    subpixel_enhanced_contrast: f32,
+    pub(crate) subpixel_enhanced_contrast: f32,
     #[cfg(feature = "d3d11")]
-    is_bgr: bool,
+    pub(crate) is_bgr: bool,
 }
 
 #[cfg(feature = "d3d11")]
@@ -1682,7 +1682,7 @@ fn glyph_utf16_start_indices<'a>(
     glyph_utf16_starts
 }
 
-fn font_style_to_dwrite(style: FontStyle) -> DWRITE_FONT_STYLE {
+pub(crate) fn font_style_to_dwrite(style: FontStyle) -> DWRITE_FONT_STYLE {
     match style {
         FontStyle::Normal => DWRITE_FONT_STYLE_NORMAL,
         FontStyle::Italic => DWRITE_FONT_STYLE_ITALIC,
@@ -1699,7 +1699,7 @@ fn font_style_from_dwrite(value: DWRITE_FONT_STYLE) -> FontStyle {
     }
 }
 
-fn font_weight_to_dwrite(weight: FontWeight) -> DWRITE_FONT_WEIGHT {
+pub(crate) fn font_weight_to_dwrite(weight: FontWeight) -> DWRITE_FONT_WEIGHT {
     DWRITE_FONT_WEIGHT(weight.0 as i32)
 }
 
@@ -1746,7 +1746,7 @@ fn font_face_to_font(font_face: &IDWriteFontFace3, locale: &HSTRING) -> Option<F
 }
 
 // https://learn.microsoft.com/en-us/windows/win32/api/dwrite/ne-dwrite-dwrite_font_feature_tag
-fn apply_font_features(
+pub(crate) fn apply_font_features(
     direct_write_features: &IDWriteTypography,
     features: &FontFeatures,
 ) -> Result<()> {
@@ -1807,7 +1807,7 @@ const fn make_direct_write_tag(tag_name: &str) -> DWRITE_FONT_FEATURE_TAG {
 }
 
 #[inline]
-fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String> {
+pub(crate) fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String> {
     let mut locale_name_index = 0u32;
     let mut exists = BOOL(0);
     unsafe { string.FindLocaleName(locale, &mut locale_name_index, &mut exists as _)? };
@@ -1831,7 +1831,7 @@ fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String>
     Ok(String::from_utf16_lossy(&name_vec[..name_length]))
 }
 
-fn get_system_subpixel_rendering() -> bool {
+pub(crate) fn get_system_subpixel_rendering() -> bool {
     let mut value = c_uint::default();
     let result = unsafe {
         SystemParametersInfoW(
@@ -1848,7 +1848,7 @@ fn get_system_subpixel_rendering() -> bool {
     }
 }
 
-fn get_system_ui_font_name() -> SharedString {
+pub(crate) fn get_system_ui_font_name() -> SharedString {
     unsafe {
         let mut info: LOGFONTW = std::mem::zeroed();
         let font_family = if SystemParametersInfoW(
